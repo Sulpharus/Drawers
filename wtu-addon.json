@@ -9,5 +9,5 @@
   "keywords": ["organize desktop icons", "tidy desktop", "desktop fences", "group shortcuts on desktop", "clean desktop"],
   "homepage": "https://github.com/Sulpharus/Drawers",
   "source": { "type": "github", "repo": "Sulpharus/Drawers", "assetPattern": "^Drawers-.*-portable\\.zip$" },
-  "install": { "kind": "addon", "launch": "Drawers.exe", "runAsAdmin": false }
+  "install": { "kind": "addon", "launch": "Drawers.exe", "runAsAdmin": false, "stopArgs": "--exit" }
 }
