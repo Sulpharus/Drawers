@@ -1,0 +1,174 @@
+<Window x:Class="Drawers.Views.DrawerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Drawers"
+        Title="{Binding Title}" WindowStyle="None" ResizeMode="CanResize" ShowInTaskbar="False" ShowActivated="False"
+        WindowStartupLocation="Manual" Background="#FF1B2030" Foreground="{StaticResource Fg}"
+        FontFamily="{StaticResource UiFont}" UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <!-- Red "!" on items whose file, folder or app no longer exists -->
+        <Style x:Key="BrokenBadge" TargetType="Control">
+            <Setter Property="Width" Value="18"/>
+            <Setter Property="Height" Value="18"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="Margin" Value="0,-5,-5,0"/>
+            <Setter Property="IsHitTestVisible" Value="False"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Visibility" Value="{Binding IsBroken, Converter={StaticResource BoolToVis}}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Control">
+                        <Border CornerRadius="9" Background="#E5484D" BorderBrush="#1B2030" BorderThickness="1.5">
+                            <TextBlock Text="!" FontSize="12" FontWeight="Bold" Foreground="White"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Grid / Compact: icon over label -->
+        <DataTemplate x:Key="TileTemplate" DataType="{x:Type local:ItemViewModel}">
+            <Border x:Name="Bd" CornerRadius="8" Background="Transparent" ToolTip="{Binding ToolTip}" Padding="2,6,2,2">
+                <StackPanel HorizontalAlignment="Center">
+                    <Grid HorizontalAlignment="Center">
+                        <local:IconView x:Name="Ic" Source="{Binding Icon}" Plate="{Binding Plate}" Glyph="{Binding Glyph}"
+                                        Shape="{Binding DataContext.EffectiveShape, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        Width="{Binding DataContext.IconPx, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        Height="{Binding DataContext.IconPx, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                        <Control Style="{StaticResource BrokenBadge}"/>
+                    </Grid>
+                    <TextBlock Text="{Binding Name}" Margin="2,5,2,0" FontSize="11.5" TextAlignment="Center" TextWrapping="Wrap"
+                               TextTrimming="CharacterEllipsis" MaxHeight="31" LineHeight="15" LineStackingStrategy="BlockLineHeight"
+                               Visibility="{Binding DataContext.LabelVisibility, RelativeSource={RelativeSource AncestorType=Window}}">
+                        <TextBlock.Effect><DropShadowEffect BlurRadius="4" ShadowDepth="0" Opacity="0.6"/></TextBlock.Effect>
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+            <DataTemplate.Triggers>
+                <Trigger SourceName="Bd" Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Bd" Property="Background" Value="{StaticResource Hover}"/>
+                </Trigger>
+                <DataTrigger Binding="{Binding IsBroken}" Value="True">
+                    <Setter TargetName="Ic" Property="Opacity" Value="0.5"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <!-- Honeycomb: the hex cell is the tile -->
+        <DataTemplate x:Key="HexTemplate" DataType="{x:Type local:ItemViewModel}">
+            <Grid>
+                <local:IconView x:Name="Ic" Source="{Binding Icon}" Plate="{Binding Plate}" Glyph="{Binding Glyph}" Shape="Hexagon"
+                                ToolTip="{Binding ToolTip}" RenderTransformOrigin="0.5,0.5">
+                    <local:IconView.RenderTransform><ScaleTransform/></local:IconView.RenderTransform>
+                </local:IconView>
+                <Control Style="{StaticResource BrokenBadge}" Margin="0,4,4,0"/>
+            </Grid>
+            <DataTemplate.Triggers>
+                <Trigger SourceName="Ic" Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Ic" Property="RenderTransform"><Setter.Value><ScaleTransform ScaleX="1.06" ScaleY="1.06"/></Setter.Value></Setter>
+                </Trigger>
+                <DataTrigger Binding="{Binding IsBroken}" Value="True">
+                    <Setter TargetName="Ic" Property="Opacity" Value="0.5"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <!-- List: icon, name, kind -->
+        <DataTemplate x:Key="ListTemplate" DataType="{x:Type local:ItemViewModel}">
+            <Border x:Name="Bd" CornerRadius="6" Background="Transparent" Padding="8,0" ToolTip="{Binding ToolTip}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid VerticalAlignment="Center">
+                        <local:IconView x:Name="Ic" Source="{Binding Icon}" Plate="{Binding Plate}" Glyph="{Binding Glyph}"
+                                        Shape="{Binding DataContext.EffectiveShape, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        Width="{Binding DataContext.IconPx, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        Height="{Binding DataContext.IconPx, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                        <Control Style="{StaticResource BrokenBadge}" Width="14" Height="14" Margin="0,-3,-5,0"/>
+                    </Grid>
+                    <TextBlock Grid.Column="1" Text="{Binding Name}" Margin="10,0" FontSize="12.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Grid.Column="2" Text="{Binding Subtitle}" FontSize="11" Foreground="{StaticResource FgDim}" VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <Trigger SourceName="Bd" Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Bd" Property="Background" Value="{StaticResource Hover}"/>
+                </Trigger>
+                <DataTrigger Binding="{Binding IsBroken}" Value="True">
+                    <Setter TargetName="Ic" Property="Opacity" Value="0.5"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid x:Name="Root" AllowDrop="True" Background="Transparent">
+        <Rectangle x:Name="Backdrop"/>
+        <Rectangle x:Name="TintLayer" Fill="{Binding TintBrush}"/>
+        <!-- inner top highlight -->
+        <Border x:Name="Highlight" BorderThickness="0,1,0,0" BorderBrush="#1FFFFFFF"/>
+
+        <DockPanel>
+            <Grid x:Name="TitleBar" DockPanel.Dock="Top" Height="34" Background="{Binding TitleBrush}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <!-- Roll up / unroll: points down when open, right when rolled up -->
+                <Border x:Name="ChevronButton" Width="24" Height="24" Margin="6,0,0,0" CornerRadius="5" Cursor="Hand"
+                        VerticalAlignment="Center" MouseLeftButtonDown="OnChevronDown">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="Transparent"/>
+                            <Style.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{StaticResource Hover}"/></Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <Path x:Name="Chevron" Data="M0,0 L4,4 L8,0" Stroke="{StaticResource Fg}" StrokeThickness="1.5"
+                          HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                        <Path.RenderTransform><RotateTransform x:Name="ChevronRotate"/></Path.RenderTransform>
+                    </Path>
+                </Border>
+                <TextBlock Grid.Column="1" Text="{Binding Title}" Margin="4,0,8,0" FontSize="13" FontWeight="SemiBold"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,6,0">
+                    <TextBlock x:Name="LockIcon" Text="&#xE72E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11"
+                               Foreground="{StaticResource FgDim}" VerticalAlignment="Center" Margin="0,0,8,0" ToolTip="Position locked" Visibility="Collapsed"/>
+                    <TextBlock Text="{Binding Count}" FontSize="11" Foreground="{StaticResource FgDim}" VerticalAlignment="Center"/>
+                </StackPanel>
+                <Button x:Name="AddButton" Grid.Column="3" Width="26" Height="26" Margin="0,0,5,0" Padding="0" Opacity="0"
+                        Style="{StaticResource GhostButton}" BorderThickness="0" ToolTip="Add items" Click="OnAddClick">
+                    <Path Data="M5,0 L5,10 M0,5 L10,5" Stroke="{StaticResource Fg}" StrokeThickness="1.4"/>
+                </Button>
+            </Grid>
+
+            <Grid x:Name="Body">
+                <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                    <ItemsControl x:Name="ItemsHost" ItemsSource="{Binding Items}" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <local:DrawerItemsPanel Layout="{Binding Layout}" Metrics="{Binding Metrics}" Align="{Binding Align}"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </ScrollViewer>
+                <TextBlock x:Name="EmptyHint" Text="Drop apps, files or links here&#x0a;or right-click → Add items"
+                           TextAlignment="Center" VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="12"
+                           Foreground="{StaticResource FgDim}" IsHitTestVisible="False" LineHeight="18"/>
+                <Border x:Name="DropGlow" BorderThickness="1.5" BorderBrush="{StaticResource Accent}" CornerRadius="6" Margin="4"
+                        Background="#144C8DFF" Visibility="Collapsed" IsHitTestVisible="False"/>
+            </Grid>
+        </DockPanel>
+    </Grid>
+</Window>

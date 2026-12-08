@@ -1,0 +1,13 @@
+{
+  "id": "drawers",
+  "name": "Drawers",
+  "publisher": "Sulpharus",
+  "description": "Glass widgets on your desktop that hold apps, web apps, websites, files and folders. They sit behind every window, stay visible after Win+D, snap to a grid, stack, and can sort your Desktop for you.",
+  "category": "Productivity",
+  "subcategory": "Windows & desktop",
+  "tags": ["desktop organizer", "fences", "widgets", "launcher", "portable"],
+  "keywords": ["organize desktop icons", "tidy desktop", "desktop fences", "group shortcuts on desktop", "clean desktop"],
+  "homepage": "https://github.com/Sulpharus/Drawers",
+  "source": { "type": "github", "repo": "Sulpharus/Drawers", "assetPattern": "^Drawers-.*-portable\\.zip$" },
+  "install": { "kind": "addon", "launch": "Drawers.exe", "runAsAdmin": false }
+}
