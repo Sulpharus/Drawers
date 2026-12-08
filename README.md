@@ -87,4 +87,4 @@ Windows' own Mica/Acrylic only renders on active top-level windows, and desktop-
 So Drawers renders the wallpaper itself through `IDesktopWallpaper` (handling each monitor and the fill, fit, span and
 other modes), blurs it once, and paints each drawer's slice behind it.
 
-MIT licensed, see [LICENSE](LICENSE).
+[PolyForm Noncommercial 1.0.0](LICENSE): free to use, share and modify for personal, educational and other noncommercial purposes. Commercial use is not covered; ask for permission first.
